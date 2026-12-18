@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bubble Shooter</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="introScreen" class="intro-screen">
+    <div class="intro-content">
+      <img src="logo.png" class="game-logo" alt="Bubble Shooter Logo">
+      <h2>WELCOME TO BUBBLE WORLD</h2>
+      <p>Get Ready For Fun!</p>
+      <div class="loading-bar"><div class="loading-progress"></div></div>
+      <button class="play-button" onclick="openLevels()">▶ TAP TO START</button>
+    </div>
+  </div>
+
+  <div id="levelsScreen" class="levels-screen" hidden>
+    <h1>🌈 BUBBLE WORLD 🍭</h1>
+    <p>Choose Your Adventure!</p>
+
+    <div class="home-stats">
+      <div>⭐ Stars<br><span id="totalStars">0</span></div>
+      <div>🏆 Best Score<br><span id="bestScore">0</span></div>
+      <div>🎮 Levels<br><span id="unlockedCount">1</span>/100</div>
+      <div>🪙 Coins<br><span id="coinCount">0</span></div>
+    </div>
+
+    <h2>🍬 CANDY LAND 🍬</h2>
+    <p class="level-hint">Scroll inside the box to explore all 100 levels!</p>
+    <div class="level-path" id="levelPath"></div>
+
+    <h2 class="more-options-title">✨ MORE OPTIONS ✨</h2>
+    <div class="home-buttons">
+      <button onclick="showScore()">🏆 Score</button>
+      <button onclick="showSettings()">⚙️ Settings</button>
+      <button onclick="showAchievements()">🏅 Achievements</button>
+      <button onclick="showRewards()">🎁 Daily Reward</button>
+      <button onclick="showThemes()">🎨 Themes</button>
+      <button onclick="showLeaderboard()">🥇 Leaderboard</button>
+      <button onclick="showQuit()">🚪 Quit Game</button>
+    </div>
+  </div>
+
+  <div id="scorePopup" class="popup" hidden>
+    <div class="popup-content">
+      <h2>🏆 YOUR SCORES</h2>
+      <p>Best Score: <span id="popupTotalScore">0</span></p>
+      <p>Level 1 Score: <span id="level1Score">0</span></p>
+      <p>Total Stars: <span id="popupStars">0</span></p>
+      <button onclick="closePopups()">BACK</button>
+    </div>
+  </div>
+
+  <div id="settingsPopup" class="popup" hidden>
+    <div class="popup-content">
+      <h2>⚙️ SETTINGS</h2>
+      <button id="soundButton" onclick="toggleSound()">🔊 Sound: ON</button>
+      <button onclick="closePopups()">BACK</button>
+    </div>
+  </div>
+
+  <div id="quitPopup" class="popup" hidden>
+    <div class="popup-content">
+      <h2>🚪 QUIT GAME?</h2>
+      <p>Are you sure you want to quit?</p>
+      <button onclick="confirmQuit()">YES</button>
+      <button onclick="closePopups()">NO</button>
+    </div>
+  </div>
+
+  <div id="achievementsPopup" class="popup" hidden>
+    <div class="popup-content wide-popup">
+      <h2>🏅 ACHIEVEMENTS</h2>
+      <div id="achievementList" class="achievement-list"></div>
+      <button onclick="closePopups()">BACK</button>
+    </div>
+  </div>
+
+  <div id="rewardsPopup" class="popup" hidden>
+    <div class="popup-content">
+      <h2>🎁 DAILY REWARD</h2>
+      <div class="reward-icon">🎁</div>
+      <p>Collect your daily bonus!</p>
+      <p>Reward: <strong>+50 Coins</strong></p>
+      <p id="rewardStatus">Ready to collect!</p>
+      <button id="claimRewardButton" onclick="claimDailyReward()">CLAIM REWARD</button>
+      <button onclick="closePopups()">BACK</button>
+    </div>
+  </div>
+
+  <div id="themesPopup" class="popup" hidden>
+    <div class="popup-content">
+      <h2>🎨 BOARD THEMES</h2>
+      <button onclick="setTheme('mint')">🟢 Mint Green</button>
+      <button onclick="setTheme('sky')">🔵 Sky Blue</button>
+      <button onclick="setTheme('cream')">🟡 Cream</button>
+      <button onclick="setTheme('pink')">🩷 Pink</button>
+      <button onclick="closePopups()">BACK</button>
+    </div>
+  </div>
+
+  <div id="leaderboardPopup" class="popup" hidden>
+    <div class="popup-content wide-popup">
+      <h2>🥇 TOP SCORES</h2>
+      <ol id="leaderboardList" class="leaderboard-list"></ol>
+      <button onclick="closePopups()">BACK</button>
+    </div>
+  </div>
+
+  <div id="gameScreen" hidden>
+    <div class="game-container">
+      <h1>🫧 Bubble Shooter</h1>
+
+      <div class="game-layout">
+        <div class="power-buttons">
+          <button id="bombButton" onclick="activatePower('bomb')">💣 Bomb × 1</button>
+          <button id="rainbowButton" onclick="activatePower('rainbow')">🌈 Rainbow × 1</button>
+          <button id="lightningButton" onclick="activatePower('lightning')">⚡ Lightning × 1</button>
+        </div>
+
+        <div class="game-main">
+          <div class="level-score">
+            <div class="info-badge level-badge">
+              <span>🍬 LEVEL</span><strong id="level">01</strong>
+            </div>
+            <div class="info-badge score-badge">
+              <span>⭐ SCORE</span><strong id="score">0</strong>
+            </div>
+          </div>
+
+          <canvas id="gameCanvas" width="480" height="600"></canvas>
+
+          <div class="game-buttons">
+            <button id="nextLevelButton" onclick="nextLevel()" hidden>🚀 NEXT LEVEL</button>
+            <button id="pauseButton" onclick="pauseGame()">⏸️ PAUSE</button>
+            <button onclick="swapBalls()">🔄 Swap Ball</button>
+            <button onclick="restartGame()">🔁 Restart</button>
+            <button onclick="goHome()">🏠 GO TO HOME</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pausePopup" class="popup" hidden>
+    <div class="popup-content">
+      <h2>⏸️ GAME PAUSED</h2>
+      <p>Take a little break!</p>
+      <button onclick="resumeGame()">▶️ RESUME</button>
+      <button onclick="restartGameFromPause()">🔁 RESTART</button>
+      <button onclick="goHomeFromPause()">🏠 HOME</button>
+    </div>
+  </div>
+
+  <script>
+    const MAX_LEVELS = 100;
+
+    let maxUnlockedLevel = Number(localStorage.getItem("maxUnlockedLevel")) || 1;
+    let levelStars = JSON.parse(localStorage.getItem("levelStars") || "{}");
+    let soundOn = localStorage.getItem("soundOn") !== "false";
+    let introTimer = setTimeout(openLevels, 10000);
+
+    function openLevels() {
+      clearTimeout(introTimer);
+      document.getElementById("introScreen").hidden = true;
+      document.getElementById("levelsScreen").hidden = false;
+      document.getElementById("gameScreen").hidden = true;
+      renderLevels();
+    }
+
+    function updateTotalStars() {
+      const total = Object.values(levelStars).reduce((sum, n) => sum + Number(n), 0);
+      document.getElementById("totalStars").textContent = total;
+      document.getElementById("popupStars").textContent = total;
+    }
+
+    function renderLevels() {
+      const path = document.getElementById("levelPath");
+      path.innerHTML = "";
+
+      for (let i = 1; i <= MAX_LEVELS; i++) {
+        const button = document.createElement("button");
+        button.className = "level-button";
+
+        if (i <= maxUnlockedLevel) {
+          button.classList.add("unlocked");
+          const stars = Number(levelStars[i]) || 0;
+          button.innerHTML = `<span class="level-number">${i}</span>
+            <span class="level-stars">${stars ? "★".repeat(stars) : "☆☆☆"}</span>`;
+          button.onclick = () => selectLevel(i);
+        } else {
+          button.classList.add("locked");
+          button.textContent = "🔒 " + i;
+          button.disabled = true;
+        }
+        path.appendChild(button);
+      }
+
+      document.getElementById("unlockedCount").textContent = maxUnlockedLevel;
+      document.getElementById("bestScore").textContent = localStorage.getItem("bestScore") || 0;
+      document.getElementById("coinCount").textContent = localStorage.getItem("coins") || 0;
+      updateTotalStars();
+    }
+
+    function selectLevel(n) {
+      if (n > maxUnlockedLevel) return;
+      document.getElementById("levelsScreen").hidden = true;
+      document.getElementById("gameScreen").hidden = false;
+      startLevel(n);
+    }
+
+    function unlockNextLevel(n) {
+      const next = Math.min(n + 1, MAX_LEVELS);
+      if (next > maxUnlockedLevel) {
+        maxUnlockedLevel = next;
+        localStorage.setItem("maxUnlockedLevel", maxUnlockedLevel);
+      }
+      renderLevels();
+      checkAchievements();
+    }
+
+    function awardStars(n, finalScore) {
+      let earned = finalScore >= 500 ? 3 : finalScore >= 300 ? 2 : 1;
+      const old = Number(levelStars[n]) || 0;
+      if (earned > old) {
+        levelStars[n] = earned;
+        localStorage.setItem("levelStars", JSON.stringify(levelStars));
+      }
+      updateTotalStars();
+      renderLevels();
+      checkAchievements();
+      return earned;
+    }
+
+    function goHome() {
+      if (typeof isPaused !== "undefined") isPaused = false;
+      document.getElementById("pausePopup").hidden = true;
+      document.getElementById("gameScreen").hidden = true;
+      document.getElementById("levelsScreen").hidden = false;
+      renderLevels();
+    }
+
+    function showScore() {
+      document.getElementById("popupTotalScore").textContent = localStorage.getItem("bestScore") || 0;
+      document.getElementById("level1Score").textContent = localStorage.getItem("level1Score") || 0;
+      document.getElementById("popupStars").textContent = document.getElementById("totalStars").textContent;
+      document.getElementById("scorePopup").hidden = false;
+    }
+
+    function showSettings() {
+      document.getElementById("settingsPopup").hidden = false;
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      localStorage.setItem("soundOn", soundOn);
+      document.getElementById("soundButton").textContent = soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+    }
+
+    function closePopups() {
+      document.querySelectorAll(".popup").forEach(p => p.hidden = true);
+    }
+
+    function showQuit() {
+      document.getElementById("quitPopup").hidden = false;
+    }
+
+    function confirmQuit() {
+      closePopups();
+      document.getElementById("levelsScreen").hidden = true;
+      document.getElementById("gameScreen").hidden = true;
+      document.getElementById("introScreen").hidden = false;
+      introTimer = setTimeout(openLevels, 10000);
+    }
+
+    const achievements = {
+      firstWin: { title: "First Victory", description: "Complete your first level", reward: 25 },
+      fiveLevels: { title: "Rising Star", description: "Unlock 5 levels", reward: 50 },
+      tenLevels: { title: "Candy Champion", description: "Unlock 10 levels", reward: 100 },
+      highScore: { title: "High Scorer", description: "Reach a score of 500", reward: 50 },
+      starCollector: { title: "Star Collector", description: "Earn 10 stars", reward: 75 }
+    };
+
+    function getAchievements() {
+      return JSON.parse(localStorage.getItem("achievements") || "{}");
+    }
+
+    function checkAchievements() {
+      const unlocked = getAchievements();
+      const totalStars = Object.values(levelStars).reduce((a, b) => a + Number(b), 0);
+      const tests = {
+        firstWin: maxUnlockedLevel >= 2,
+        fiveLevels: maxUnlockedLevel >= 5,
+        tenLevels: maxUnlockedLevel >= 10,
+        highScore: Number(localStorage.getItem("bestScore") || 0) >= 500,
+        starCollector: totalStars >= 10
+      };
+
+      let coins = Number(localStorage.getItem("coins") || 0);
+      let changed = false;
+
+      Object.keys(tests).forEach(key => {
+        if (tests[key] && !unlocked[key]) {
+          unlocked[key] = true;
+          coins += achievements[key].reward;
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        localStorage.setItem("achievements", JSON.stringify(unlocked));
+        localStorage.setItem("coins", coins);
+        renderLevels();
+      }
+    }
+
+    function showAchievements() {
+      checkAchievements();
+      const unlocked = getAchievements();
+      const list = document.getElementById("achievementList");
+      list.innerHTML = "";
+
+      Object.keys(achievements).forEach(key => {
+        const a = achievements[key];
+        const done = !!unlocked[key];
+        const item = document.createElement("div");
+        item.className = "achievement-item" + (done ? " earned" : "");
+        item.innerHTML = `<strong>${done ? "🏅" : "🔒"} ${a.title}</strong>
+          <span>${a.description}</span>
+          <small>${done ? "Completed" : "Reward: " + a.reward + " coins"}</small>`;
+        list.appendChild(item);
+      });
+
+      document.getElementById("achievementsPopup").hidden = false;
+    }
+
+    function showRewards() {
+      const today = new Date().toDateString();
+      const claimed = localStorage.getItem("lastDailyReward") === today;
+      document.getElementById("rewardStatus").textContent =
+        claimed ? "You already collected today's reward!" : "Your 50 coins are ready!";
+      document.getElementById("claimRewardButton").disabled = claimed;
+      document.getElementById("claimRewardButton").textContent =
+        claimed ? "COLLECTED ✓" : "CLAIM REWARD";
+      document.getElementById("rewardsPopup").hidden = false;
+    }
+
+    function claimDailyReward() {
+      const today = new Date().toDateString();
+      if (localStorage.getItem("lastDailyReward") === today) return;
+
+      const coins = Number(localStorage.getItem("coins") || 0) + 50;
+      localStorage.setItem("coins", coins);
+      localStorage.setItem("lastDailyReward", today);
+
+      document.getElementById("rewardStatus").textContent = "🎉 50 coins added!";
+      document.getElementById("claimRewardButton").disabled = true;
+      document.getElementById("claimRewardButton").textContent = "COLLECTED ✓";
+      renderLevels();
+    }
+
+    function setTheme(theme) {
+      const themes = {
+        mint: "#14d2cf",
+        sky: "#8ed8ff",
+        cream: "#ffe9b5",
+        pink: "#ffb6d9"
+      };
+      document.getElementById("gameCanvas").style.background = themes[theme] || themes.mint;
+      localStorage.setItem("boardTheme", theme);
+      closePopups();
+    }
+
+    function showThemes() {
+      document.getElementById("themesPopup").hidden = false;
+    }
+
+    function saveLeaderboard(finalScore) {
+      if (finalScore <= 0) return;
+      let scores = JSON.parse(localStorage.getItem("leaderboard") || "[]");
+      scores.push({ score: finalScore, date: new Date().toLocaleDateString() });
+      scores.sort((a, b) => b.score - a.score);
+      scores = scores.slice(0, 5);
+      localStorage.setItem("leaderboard", JSON.stringify(scores));
+    }
+
+    function showLeaderboard() {
+      const list = document.getElementById("leaderboardList");
+      const scores = JSON.parse(localStorage.getItem("leaderboard") || "[]");
+      list.innerHTML = "";
+
+      if (!scores.length) {
+        list.innerHTML = "<li>No scores yet. Play a level!</li>";
+      } else {
+        scores.forEach(entry => {
+          const item = document.createElement("li");
+          item.textContent = `${entry.score} points — ${entry.date}`;
+          list.appendChild(item);
+        });
+      }
+      document.getElementById("leaderboardPopup").hidden = false;
+    }
+
+    document.getElementById("soundButton").textContent =
+      soundOn ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+
+    const savedTheme = localStorage.getItem("boardTheme") || "mint";
+    const themeColors = { mint: "#14d2cf", sky: "#8ed8ff", cream: "#ffe9b5", pink: "#ffb6d9" };
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("gameCanvas").style.background = themeColors[savedTheme];
+    });
+
+    renderLevels();
+  </script>
+
+  <script src="script.js"></script>
+</body>
+</html>
